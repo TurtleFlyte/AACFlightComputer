@@ -21,6 +21,8 @@ void FlightTask(void* arg) {
 
         if (!xQueueSend(logger_queue, &sample, 0)) dropped++;
 
+        
+       
         /* Print out the values */
         // Serial.print("Acceleration X: ");
         // Serial.print(sample.ax);

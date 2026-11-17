@@ -1,6 +1,9 @@
 #pragma once
 #include <cstdint>
 
+enum class FlightState : uint8_t { Pad, Boost, Coast, Descent, Landed };
+enum class FlightEvent : uint8_t { None, Launch, Burnout, Apogee, Landed };
+
 struct Sample {
     uint32_t time_ms;
     float ax, ay, az;

@@ -3,6 +3,7 @@
 
 #include <FlightTask.h>
 #include <LoggerTask.h>
+#include <InitErrorHandling.h>
 
 #include "config.h"
 #include "CoreTypes.h"
@@ -12,7 +13,7 @@ TaskHandle_t g_logger_task;
 
 void setup() {
     Serial.begin(115200);
-    while (!Serial) {;}
+    delay(1000);
 
     Wire.setClock(400000);
     Wire.setPins(22, 23);
@@ -20,32 +21,13 @@ void setup() {
 
     QueueHandle_t logger_queue = xQueueCreate(LOGGER_MAX_QUEUE_DEPTH, sizeof(Sample));
 
- 
+    s_initBuzzer.init(BUZZER_PIN);
 
-    s_sd.init(CS_PIN);
+    handle_init_error(s_sd.init(CS_PIN));
 
-    s_imu.init();
+    handle_init_error(s_imu.init());
 
-    if(s_baro.init()){
-        pinMode(BUZZER_IN, OUTPUT);
-        tone(BUZZER_IN, 200);
-        delay(1000);
-        noTone(BUZZER_IN);
-    } else {
-        pinMode(BUZZER_IN, OUTPUT);
-        tone(BUZZER_IN, 200);
-        delay(200);
-        noTone(BUZZER_IN);
-        delay(200);
-        tone(BUZZER_IN, 200);
-        delay(200);
-        noTone(BUZZER_IN);
-        delay(200);
-        tone(BUZZER_IN, 200);
-        delay(200);
-        noTone(BUZZER_IN);
-
-    }
+    handle_init_error(s_baro.init());
 
     xTaskCreate(
         FlightTask,
